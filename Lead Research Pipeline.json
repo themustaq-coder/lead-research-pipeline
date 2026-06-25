@@ -1,0 +1,286 @@
+{
+  "name": "Lead Research Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { company: \"Stripe\", website: \"https://stripe.com\" } },\n  { json: { company: \"Shopify\", website: \"https://shopify.com\" } },\n  { json: { company: \"Notion\", website: \"https://notion.so\" } },\n  { json: { company: \"Linear\", website: \"https://linear.app\" } },\n  { json: { company: \"Vercel\", website: \"https://vercel.com\" } }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        -224
+      ],
+      "id": "585aa253-7a86-4b1a-8c2d-cfd049d126e1",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "scrape",
+        "url": "={{ $json.website }}",
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -224
+      ],
+      "id": "3852b89f-35d7-4f8a-845c-12c04d401437",
+      "name": "/scrape",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "up5LZuBFJU4kiUwk",
+          "name": "Firecrawl account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an enterprise sales intelligence analyst. You will be given the scraped content of a company's website. Your job is to analyze this content and extract the following:\n\n1. What the company does in one sentence\n2. The top 3 business pain points or challenges this company likely faces based on their product, market, and messaging\n3. A suggested angle for a sales rep to open a conversation with this company about AI automation\n\nBe specific. Be concise. Format your response clearly with headers for each section.\n\nDo not include any introductory sentences. Go directly into the analysis.\nReturn plain text only. Do not use Markdown symbols like ### or **."
+            },
+            {
+              "content": "={{ $json.content }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        752,
+        -224
+      ],
+      "id": "0980aa18-6de0-4ffa-9676-55dae62688f7",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "MB0XYo9jgd98tXfF",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "syedmustaq9066@gmail.com",
+        "subject": "=Lead Research Report — {{ $('Code in JavaScript').item.json.company }}",
+        "message": "={{ $json.output[0].content[0].text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        -224
+      ],
+      "id": "9fafcf95-3fc1-4379-9f2d-a766c1369587",
+      "name": "Send a message",
+      "webhookId": "dfbbec2b-5df6-4d00-b853-ae4ea7e60d3a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "q80nIkurmcK0yjSO",
+          "name": "Gmail account (PS)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Starts the workflow manually. \nClick 'Execute Workflow' to run.\nNo configuration needed.",
+        "height": 96,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -688,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "2a861d68-25ca-4486-bd70-8dda1898eb82",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Code node — what it does, the company list, how to add new companies\n\nCreates the list of companies to research. To add or remove companies, edit this list.\n\nreturn [\n  { json: { company: \"Stripe\", website: \"https://stripe.com\" } },\n  { json: { company: \"Shopify\", website: \"https://shopify.com\" } },\n  { json: { company: \"Notion\", website: \"https://notion.so\" } },\n  { json: { company: \"Linear\", website: \"https://linear.app\" } },\n  { json: { company: \"Vercel\", website: \"https://vercel.com\" } }\n];",
+        "height": 320,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -256,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "486bd0f0-231d-46c9-8373-5baa5bd126de",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "FireCrawl Scrape node\n\nScrapes each company website.\nCredential: Firecrawl account\nURL expression: {{ $json.website }}\nResource: Scraping\nOperation: /scrape",
+        "height": 192,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        -448
+      ],
+      "typeVersion": 1,
+      "id": "da8c8e59-4b6d-49bc-bb00-a461d068f791",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "CODE NODE 02\n\nCuts scraped content to 2000 characters.\nReduces OpenAI cost and processing time.\nCarries company name and website forward.",
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        352,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "4f485a80-6822-4ccd-8903-4d1f81ee3643",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "Model: GPT-4o\nSystem prompt: You are an enterprise sales intelligence analyst. \nYou will be given the scraped content of a company website. \nExtract: 1. What the company does in one sentence\n2. Top 3 business pain points\n3. Suggested AI automation sales angle\nReturn plain text only. No Markdown. No intro sentences.\n\nUser message expression: {{ $json.content }}",
+        "height": 320,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        592,
+        -576
+      ],
+      "typeVersion": 1,
+      "id": "073816a1-e48f-4df4-b296-aa5eb6ac71f6",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "Credential: Gmail account\nTo: your email address\nSubject expression: Lead Research Report — {{ $('Code in JavaScript').item.json.company }}\nMessage expression: {{ $json.output[0].content[0].text }}",
+        "height": 128,
+        "width": 736
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "66457d37-07f6-445e-b7fb-cf368a9c0e16",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const trimmedText = item.json.data.markdown.substring(0, 2000);\n  \n  results.push({\n    json: {\n      company: item.json.company,\n      website: item.json.website,\n      content: trimmedText\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -224
+      ],
+      "id": "eaaf1cad-8c7e-4af2-91f8-e384e9d027fe",
+      "name": "Code node 02"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -224
+      ],
+      "id": "573e940b-f99a-4e7d-913a-a243c21159bf",
+      "name": "Manual Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "/scrape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "/scrape": {
+      "main": [
+        [
+          {
+            "node": "Code node 02",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code node 02": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b294ec7d-2d25-459a-aad4-077540eb79e4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8e982bce943c20fca2a2a50b7b85ddadfb3240fa36d6c97e0c9feeea87f3ff8"
+  },
+  "nodeGroups": [],
+  "id": "NLsBsly1hcP8FyS4",
+  "tags": []
+}
